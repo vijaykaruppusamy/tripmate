@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  calculateExpenseSplit,
   calculateTripBudget,
   computeDailyAllowances,
   determineBudgetTier,
@@ -96,5 +97,36 @@ describe('Budget Calculation Service', () => {
     expect(result.budgetBreakdown.grandTotal).toBe(12500);
     expect(result.budgetBreakdown.remainingBudget).toBe(-7500);
     expect(result.budgetBreakdown.withinBudget).toBe(false);
+  });
+
+  it('calculates group expense split balances and minimum settlements', () => {
+    const split = calculateExpenseSplit({
+      participants: [{ name: 'Aarav' }, { name: 'Diya' }, { name: 'Karthik' }],
+      expenses: [
+        {
+          title: 'Cab Ride',
+          amount: 1500,
+          paidBy: 'Aarav',
+          splitAmong: ['Aarav', 'Diya', 'Karthik'],
+        },
+        {
+          title: 'Dinner',
+          amount: 900,
+          paidBy: 'Diya',
+          splitAmong: ['Aarav', 'Diya', 'Karthik'],
+        },
+      ],
+    });
+
+    // Total = 2400 -> 800 share each; Aarav paid 1500 (+700), Diya paid 900 (+100), Karthik paid 0 (-800)
+    expect(split.totalSpent).toBe(2400);
+    const aarav = split.balances.find((b) => b.name === 'Aarav');
+    const karthik = split.balances.find((b) => b.name === 'Karthik');
+    expect(aarav.netBalance).toBe(700);
+    expect(karthik.netBalance).toBe(-800);
+    expect(split.settlements).toEqual([
+      { from: 'Karthik', to: 'Aarav', amount: 700 },
+      { from: 'Karthik', to: 'Diya', amount: 100 },
+    ]);
   });
 });

@@ -1,16 +1,33 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { MapPin, Star } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Heart, MapPin, Star } from 'lucide-react';
 import { apiRequest } from '../../api/client';
+import { userApi } from '../../api/endpoints';
+import { useAuth } from '../../context/AuthContext';
 import { DestinationSkeletonGrid, EmptyState, ErrorBanner } from '../common/StateFeedback';
 
 const CATEGORIES = ['all', 'hills', 'beach', 'heritage', 'spiritual'];
 
 export function FeaturedDestinationsSection() {
+  const { isAuthenticated, token, user, updateUser } = useAuth();
+  const navigate = useNavigate();
   const [destinations, setDestinations] = useState([]);
   const [status, setStatus] = useState('loading'); // 'loading' | 'success' | 'empty' | 'error'
   const [errorMessage, setErrorMessage] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+
+  async function handleToggleWishlist(destId) {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    try {
+      const res = await userApi.toggleWishlist(token, destId);
+      updateUser({ ...user, wishlist: res.wishlist });
+    } catch {
+      // ignore transient error
+    }
+  }
 
   const fetchFeatured = useCallback(async () => {
     setStatus('loading');
@@ -123,6 +140,20 @@ export function FeaturedDestinationsSection() {
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                 ) : null}
+                <button
+                  type="button"
+                  onClick={() => handleToggleWishlist(dest._id)}
+                  aria-label={`Save ${dest.name} to wishlist`}
+                  className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-obsidian-950/75 text-white backdrop-blur transition hover:scale-105"
+                >
+                  <Heart
+                    className={`h-4 w-4 ${
+                      (user?.wishlist || []).some((id) => String(id) === String(dest._id))
+                        ? 'fill-terracotta-500 text-terracotta-500'
+                        : 'text-white'
+                    }`}
+                  />
+                </button>
                 <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-obsidian-950/80 px-2.5 py-1 text-xs font-semibold text-sand-100 backdrop-blur">
                   <Star className="h-3.5 w-3.5 fill-saffron-400 text-saffron-400" aria-hidden="true" />
                   {dest.avgRating?.toFixed(1) || '4.6'}

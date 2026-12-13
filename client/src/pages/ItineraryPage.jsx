@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, RefreshCw, Sparkles, Users } from 'lucide-react';
-import { destinationApi, itineraryApi } from '../api/endpoints';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, BookmarkCheck, Calendar, Loader2, RefreshCw, Sparkles, Users } from 'lucide-react';
+import { destinationApi, itineraryApi, tripApi } from '../api/endpoints';
+import { useAuth } from '../context/AuthContext';
 import { DestinationSkeletonGrid, ErrorBanner } from '../components/common/StateFeedback';
 import { BudgetBreakdownCard } from '../components/itinerary/BudgetBreakdownCard';
 import { DayTimeline } from '../components/itinerary/DayTimeline';
@@ -19,6 +20,9 @@ function getDefaultDates() {
 }
 
 export function ItineraryPage() {
+  const { isAuthenticated, token } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const defaults = useMemo(() => getDefaultDates(), []);
 
@@ -43,6 +47,7 @@ export function ItineraryPage() {
   const [status, setStatus] = useState('loading');
   const [errorMessage, setErrorMessage] = useState('');
   const [recalculating, setRecalculating] = useState(false);
+  const [savingTrip, setSavingTrip] = useState(false);
   const [focusedSpotTitle, setFocusedSpotTitle] = useState('');
 
   useEffect(() => {
@@ -174,6 +179,39 @@ export function ItineraryPage() {
       pace: controls.pace,
     });
     setSearchParams(next);
+  }
+
+  async function handleSaveTrip() {
+    if (!itinerary) return;
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: `${location.pathname}${location.search}` } });
+      return;
+    }
+
+    setSavingTrip(true);
+    setErrorMessage('');
+    try {
+      const res = await tripApi.create(token, {
+        title: itinerary.title,
+        fromCity: itinerary.fromCity,
+        destinationId: itinerary.destination._id,
+        startDate: itinerary.startDate,
+        endDate: itinerary.endDate,
+        nights: itinerary.nights,
+        travellers: itinerary.travellers,
+        totalBudget: itinerary.totalBudget,
+        budgetTier: itinerary.budgetTier,
+        selectedTransport: itinerary.selectedTransport,
+        selectedStay: itinerary.selectedStay,
+        days: itinerary.days,
+        budgetBreakdown: itinerary.budgetBreakdown,
+      });
+      navigate(`/my-trips?tripId=${res.trip._id}`);
+    } catch (err) {
+      setErrorMessage(err.message || 'Could not save trip.');
+    } finally {
+      setSavingTrip(false);
+    }
   }
 
   return (
@@ -342,14 +380,29 @@ export function ItineraryPage() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => loadItinerary()}
-                className="inline-flex items-center gap-1.5 self-start rounded-xl border border-sand-200 bg-sand-50 px-4 py-2 text-xs font-semibold text-ink-900 hover:bg-sand-100 dark:border-obsidian-800 dark:bg-obsidian-950 dark:text-sand-100"
-              >
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                Reset Plan
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5 self-start">
+                <button
+                  type="button"
+                  onClick={() => loadItinerary()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-sand-200 bg-sand-50 px-4 py-2 text-xs font-semibold text-ink-900 hover:bg-sand-100 dark:border-obsidian-800 dark:bg-obsidian-950 dark:text-sand-100"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Reset Plan
+                </button>
+                <button
+                  type="button"
+                  disabled={savingTrip}
+                  onClick={handleSaveTrip}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-coastal-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-coastal-700 disabled:opacity-60 dark:bg-coastal-400 dark:text-obsidian-950"
+                >
+                  {savingTrip ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  Save to My Trips
+                </button>
+              </div>
             </div>
 
             {/* Two-column Timeline + Map/Budget */}

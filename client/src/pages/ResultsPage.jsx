@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Calendar, IndianRupee, MapPin, Search, SlidersHorizontal, Users } from 'lucide-react';
-import { searchApi } from '../api/endpoints';
+import { ArrowRight, Calendar, Heart, IndianRupee, MapPin, Search, SlidersHorizontal, Users } from 'lucide-react';
+import { searchApi, userApi } from '../api/endpoints';
+import { useAuth } from '../context/AuthContext';
 import { DestinationSkeletonGrid, EmptyState, ErrorBanner } from '../components/common/StateFeedback';
 import { FilterSidebar } from '../components/results/FilterSidebar';
+import { ReviewsSection } from '../components/results/ReviewsSection';
 import { SpotCard } from '../components/results/SpotCard';
 import { StayCard } from '../components/results/StayCard';
 import { TransportCard } from '../components/results/TransportCard';
@@ -19,6 +21,7 @@ const DEFAULT_FILTERS = {
 };
 
 export function ResultsPage() {
+  const { isAuthenticated, token, user, updateUser } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -333,14 +336,39 @@ export function ResultsPage() {
                         </p>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={handleProceedToItinerary}
-                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-terracotta-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-terracotta-700 dark:bg-terracotta-500 dark:text-obsidian-950"
-                      >
-                        Build Itinerary
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!isAuthenticated) {
+                              navigate('/login');
+                              return;
+                            }
+                            const res = await userApi.toggleWishlist(token, data.destination._id);
+                            updateUser({ ...user, wishlist: res.wishlist });
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-sand-200 bg-sand-50 px-4 py-3 text-sm font-semibold text-ink-900 hover:bg-sand-100 dark:border-obsidian-800 dark:bg-obsidian-950 dark:text-sand-100"
+                        >
+                          <Heart
+                            className={`h-4 w-4 ${
+                              (user?.wishlist || []).some(
+                                (id) => String(id) === String(data.destination._id)
+                              )
+                                ? 'fill-terracotta-600 text-terracotta-600 dark:fill-terracotta-500 dark:text-terracotta-500'
+                                : ''
+                            }`}
+                          />
+                          Wishlist
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleProceedToItinerary}
+                          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-terracotta-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-terracotta-700 dark:bg-terracotta-500 dark:text-obsidian-950"
+                        >
+                          Build Itinerary
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -501,6 +529,14 @@ export function ResultsPage() {
                   )}
                 </section>
               )}
+
+              {data.destination ? (
+                <ReviewsSection
+                  targetType="destination"
+                  targetId={data.destination._id}
+                  targetName={data.destination.name}
+                />
+              ) : null}
             </>
           ) : null}
         </div>

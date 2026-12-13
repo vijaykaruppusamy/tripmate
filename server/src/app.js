@@ -3,11 +3,16 @@ import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import adminRoutes from './routes/adminRoutes.js';
 import authRoutes from './routes/authRoutes.js';
+import bookingRoutes from './routes/bookingRoutes.js';
 import destinationRoutes from './routes/destinationRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import itineraryRoutes from './routes/itineraryRoutes.js';
+import reviewRoutes from './routes/reviewRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
+import tripRoutes from './routes/tripRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 import weatherRoutes from './routes/weatherRoutes.js';
 
 const app = express();
@@ -39,10 +44,15 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/destinations', destinationRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/weather', weatherRoutes);
 app.use('/api/itineraries', itineraryRoutes);
+app.use('/api/trips', tripRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/bookings', bookingRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

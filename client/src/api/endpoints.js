@@ -66,3 +66,124 @@ export const itineraryApi = {
     });
   },
 };
+
+export const userApi = {
+  updateProfile(token, payload) {
+    return apiRequest('/users/me', { method: 'PATCH', token, body: payload });
+  },
+  getWishlist(token) {
+    return apiRequest('/users/wishlist', { token });
+  },
+  toggleWishlist(token, destinationId) {
+    return apiRequest(`/users/wishlist/${destinationId}`, { method: 'POST', token });
+  },
+};
+
+export const tripApi = {
+  list(token) {
+    return apiRequest('/trips', { token });
+  },
+  create(token, payload) {
+    return apiRequest('/trips', { method: 'POST', token, body: payload });
+  },
+  get(token, id) {
+    return apiRequest(`/trips/${id}`, { token });
+  },
+  getShared(shareToken) {
+    return apiRequest(`/trips/shared/${encodeURIComponent(shareToken)}`);
+  },
+  update(token, id, payload) {
+    return apiRequest(`/trips/${id}`, { method: 'PATCH', token, body: payload });
+  },
+  toggleShare(token, id, isPublic) {
+    return apiRequest(`/trips/${id}/share`, {
+      method: 'POST',
+      token,
+      body: { isPublic },
+    });
+  },
+  addExpense(token, tripId, payload) {
+    return apiRequest(`/trips/${tripId}/expenses`, {
+      method: 'POST',
+      token,
+      body: payload,
+    });
+  },
+  deleteExpense(token, tripId, expenseId) {
+    return apiRequest(`/trips/${tripId}/expenses/${expenseId}`, {
+      method: 'DELETE',
+      token,
+    });
+  },
+  remove(token, id) {
+    return apiRequest(`/trips/${id}`, { method: 'DELETE', token });
+  },
+};
+
+export const reviewApi = {
+  list({ destinationId, stayId }) {
+    const qs = new URLSearchParams();
+    if (destinationId) qs.set('destinationId', destinationId);
+    if (stayId) qs.set('stayId', stayId);
+    return apiRequest(`/reviews?${qs.toString()}`);
+  },
+  create(token, payload) {
+    return apiRequest('/reviews', { method: 'POST', token, body: payload });
+  },
+  remove(token, id) {
+    return apiRequest(`/reviews/${id}`, { method: 'DELETE', token });
+  },
+};
+
+export const bookingApi = {
+  config() {
+    return apiRequest('/bookings/config');
+  },
+  list(token) {
+    return apiRequest('/bookings', { token });
+  },
+  createOrder(token, tripId) {
+    return apiRequest('/bookings/create-order', {
+      method: 'POST',
+      token,
+      body: { tripId },
+    });
+  },
+  verify(token, payload) {
+    return apiRequest('/bookings/verify', {
+      method: 'POST',
+      token,
+      body: payload,
+    });
+  },
+};
+
+export const adminApi = {
+  overview(token) {
+    return apiRequest('/admin/overview', { token });
+  },
+  createDestination(token, payload) {
+    return apiRequest('/admin/destinations', { method: 'POST', token, body: payload });
+  },
+  deleteDestination(token, id) {
+    return apiRequest(`/admin/destinations/${id}`, { method: 'DELETE', token });
+  },
+  createStay(token, payload) {
+    return apiRequest('/admin/stays', { method: 'POST', token, body: payload });
+  },
+  deleteStay(token, id) {
+    return apiRequest(`/admin/stays/${id}`, { method: 'DELETE', token });
+  },
+  createTransport(token, payload) {
+    return apiRequest('/admin/transports', { method: 'POST', token, body: payload });
+  },
+  deleteTransport(token, id) {
+    return apiRequest(`/admin/transports/${id}`, { method: 'DELETE', token });
+  },
+  createSpot(token, payload) {
+    return apiRequest('/admin/spots', { method: 'POST', token, body: payload });
+  },
+  deleteSpot(token, id) {
+    return apiRequest(`/admin/spots/${id}`, { method: 'DELETE', token });
+  },
+};

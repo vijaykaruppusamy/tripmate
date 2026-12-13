@@ -15,6 +15,13 @@ export const env = {
   mongoUri: process.env.MONGODB_URI?.trim() || '',
   jwtSecret: process.env.JWT_SECRET?.trim() || '',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  razorpayKeyId: process.env.RAZORPAY_KEY_ID?.trim() || '',
+  razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET?.trim() || '',
+  geminiApiKey: process.env.GEMINI_API_KEY?.trim() || '',
+  awsRegion: process.env.AWS_REGION?.trim() || 'ap-south-1',
+  awsS3Bucket: process.env.AWS_S3_BUCKET?.trim() || '',
+  awsAccessKeyId: process.env.AWS_ACCESS_KEY_ID?.trim() || '',
+  awsSecretAccessKey: process.env.AWS_SECRET_ACCESS_KEY?.trim() || '',
   isVercel: Boolean(process.env.VERCEL),
 };
 

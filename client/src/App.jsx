@@ -1,12 +1,17 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { AdminRoute, ProtectedRoute } from './components/layout/ProtectedRoute';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
+import { AdminPage } from './pages/AdminPage';
 import { HomePage } from './pages/HomePage';
 import { ItineraryPage } from './pages/ItineraryPage';
 import { LoginRegisterPage } from './pages/LoginRegisterPage';
+import { MyTripsPage } from './pages/MyTripsPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { ResultsPage } from './pages/ResultsPage';
+import { SharedTripPage } from './pages/SharedTripPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 
 export default function App() {
@@ -21,13 +26,13 @@ export default function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/results" element={<ResultsPage />} />
                 <Route path="/itinerary" element={<ItineraryPage />} />
+                <Route path="/trips/shared/:shareToken" element={<SharedTripPage />} />
                 <Route
                   path="/my-trips"
                   element={
-                    <ComingSoonPage
-                      title="My Trips & Group Expense Split"
-                      phaseHint="Scheduled for Phase 4 alongside saved trips and Razorpay test mode."
-                    />
+                    <ProtectedRoute>
+                      <MyTripsPage />
+                    </ProtectedRoute>
                   }
                 />
                 <Route path="/login" element={<LoginRegisterPage defaultMode="login" />} />
@@ -35,10 +40,17 @@ export default function App() {
                 <Route
                   path="/profile"
                   element={
-                    <ComingSoonPage
-                      title="Traveler Profile & Wishlist"
-                      phaseHint="Scheduled for Phase 4."
-                    />
+                    <ProtectedRoute>
+                      <ProfilePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin"
+                  element={
+                    <AdminRoute>
+                      <AdminPage />
+                    </AdminRoute>
                   }
                 />
                 <Route

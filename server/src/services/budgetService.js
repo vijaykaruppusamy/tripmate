@@ -115,3 +115,85 @@ export function calculateTripBudget({
     },
   };
 }
+
+/**
+ * Calculates per-participant balances and minimum greedy transfers to settle group expenses.
+ */
+export function calculateExpenseSplit({ participants = [], expenses = [] }) {
+  const nameSet = new Set(
+    participants.map((p) => (typeof p === 'string' ? p.trim() : p.name?.trim())).filter(Boolean)
+  );
+
+  for (const exp of expenses) {
+    if (exp.paidBy) nameSet.add(exp.paidBy.trim());
+    for (const member of exp.splitAmong || []) {
+      if (member?.trim()) nameSet.add(member.trim());
+    }
+  }
+
+  const names = Array.from(nameSet);
+  const ledger = Object.fromEntries(
+    names.map((name) => [name, { name, paid: 0, share: 0, netBalance: 0 }])
+  );
+
+  let totalSpent = 0;
+
+  for (const exp of expenses) {
+    const amount = Number(exp.amount) || 0;
+    if (amount <= 0) continue;
+    const payer = exp.paidBy?.trim();
+    const targets = (exp.splitAmong || []).map((m) => m.trim()).filter(Boolean);
+    if (!payer || targets.length === 0) continue;
+
+    totalSpent += amount;
+    ledger[payer].paid += amount;
+    const perPersonShare = amount / targets.length;
+    for (const member of targets) {
+      ledger[member].share += perPersonShare;
+    }
+  }
+
+  const debtors = [];
+  const creditors = [];
+
+  const balances = names.map((name) => {
+    const entry = ledger[name];
+    const paid = Math.round(entry.paid * 100) / 100;
+    const share = Math.round(entry.share * 100) / 100;
+    const netBalance = Math.round((paid - share) * 100) / 100;
+
+    if (netBalance < -0.01) debtors.push({ name, amount: Math.abs(netBalance) });
+    if (netBalance > 0.01) creditors.push({ name, amount: netBalance });
+
+    return { name, paid, share, netBalance };
+  });
+
+  debtors.sort((a, b) => b.amount - a.amount);
+  creditors.sort((a, b) => b.amount - a.amount);
+
+  const settlements = [];
+  let i = 0;
+  let j = 0;
+
+  while (i < debtors.length && j < creditors.length) {
+    const transfer = Math.min(debtors[i].amount, creditors[j].amount);
+    const roundedTransfer = Math.round(transfer * 100) / 100;
+    if (roundedTransfer >= 0.5) {
+      settlements.push({
+        from: debtors[i].name,
+        to: creditors[j].name,
+        amount: Math.round(roundedTransfer),
+      });
+    }
+    debtors[i].amount -= transfer;
+    creditors[j].amount -= transfer;
+    if (debtors[i].amount < 0.01) i += 1;
+    if (creditors[j].amount < 0.01) j += 1;
+  }
+
+  return {
+    totalSpent: Math.round(totalSpent * 100) / 100,
+    balances,
+    settlements,
+  };
+}

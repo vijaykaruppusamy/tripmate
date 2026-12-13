@@ -13,8 +13,12 @@ const navLinks = [
 
 export function Navbar() {
   const { isDark, toggleTheme } = useTheme();
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, isAdmin, user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const visibleLinks = isAdmin
+    ? [...navLinks, { to: '/admin', label: 'Admin' }]
+    : navLinks;
 
   return (
     <header className="sticky top-0 z-40 border-b border-sand-200/80 bg-sand-50/90 backdrop-blur-md dark:border-obsidian-800 dark:bg-obsidian-950/90">
@@ -41,7 +45,7 @@ export function Navbar() {
 
         {/* Desktop Links */}
         <div className="hidden items-center gap-1 md:flex">
-          {navLinks.map((item) => (
+          {visibleLinks.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -119,7 +123,7 @@ export function Navbar() {
           className="border-t border-sand-200 bg-sand-50 px-4 pb-4 pt-3 md:hidden dark:border-obsidian-800 dark:bg-obsidian-950"
         >
           <div className="flex flex-col gap-1">
-            {navLinks.map((item) => (
+            {visibleLinks.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -138,16 +142,25 @@ export function Navbar() {
             ))}
             <div className="mt-2 border-t border-sand-200 pt-2 dark:border-obsidian-800">
               {isAuthenticated ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    logout();
-                    setMobileOpen(false);
-                  }}
-                  className="w-full rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-terracotta-700 dark:text-terracotta-500"
-                >
-                  Sign out
-                </button>
+                <div className="space-y-1">
+                  <Link
+                    to="/profile"
+                    onClick={() => setMobileOpen(false)}
+                    className="block w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold text-ink-900 hover:bg-sand-100 dark:text-sand-100 dark:hover:bg-obsidian-900"
+                  >
+                    Profile ({user?.name?.split(' ')[0] || 'Account'})
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logout();
+                      setMobileOpen(false);
+                    }}
+                    className="w-full rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-terracotta-700 dark:text-terracotta-500"
+                  >
+                    Sign out
+                  </button>
+                </div>
               ) : (
                 <Link
                   to="/login"
