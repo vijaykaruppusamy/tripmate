@@ -264,3 +264,49 @@ export const deleteTrip = asyncHandler(async (req, res) => {
     data: { deletedId: req.params.id },
   });
 });
+
+export const addTripPhoto = asyncHandler(async (req, res) => {
+  ensureValidId(req.params.id, 'tripId');
+  const trip = await Trip.findOne({ _id: req.params.id, user: req.user._id });
+  if (!trip) {
+    throw new AppError('Trip not found', 404, 'TRIP_NOT_FOUND');
+  }
+
+  trip.photos.push({
+    url: req.body.url,
+    s3Key: req.body.s3Key,
+    caption: req.body.caption || '',
+  });
+  await trip.save();
+
+  const populated = await Trip.findById(trip._id)
+    .populate('destination', 'name slug state coordinates coverImage')
+    .lean();
+
+  res.status(201).json({
+    success: true,
+    data: { trip: enrichTripWithSplit(populated) },
+  });
+});
+
+export const deleteTripPhoto = asyncHandler(async (req, res) => {
+  ensureValidId(req.params.id, 'tripId');
+  const trip = await Trip.findOne({ _id: req.params.id, user: req.user._id });
+  if (!trip) {
+    throw new AppError('Trip not found', 404, 'TRIP_NOT_FOUND');
+  }
+
+  trip.photos = trip.photos.filter(
+    (photo) => String(photo._id) !== String(req.params.photoId)
+  );
+  await trip.save();
+
+  const populated = await Trip.findById(trip._id)
+    .populate('destination', 'name slug state coordinates coverImage')
+    .lean();
+
+  res.status(200).json({
+    success: true,
+    data: { trip: enrichTripWithSplit(populated) },
+  });
+});

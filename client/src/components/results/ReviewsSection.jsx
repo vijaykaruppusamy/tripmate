@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Loader2, MessageSquarePlus, Star, Trash2 } from 'lucide-react';
 import { reviewApi } from '../../api/endpoints';
 import { useAuth } from '../../context/AuthContext';
+import { ImageUploader } from '../common/ImageUploader';
 
 export function ReviewsSection({ targetType = 'destination', targetId, targetName }) {
   const { isAuthenticated, token, user } = useAuth();
@@ -13,6 +14,7 @@ export function ReviewsSection({ targetType = 'destination', targetId, targetNam
   const [rating, setRating] = useState(5);
   const [title, setTitle] = useState('');
   const [comment, setComment] = useState('');
+  const [photos, setPhotos] = useState([]);
   const [submitting, setSubmitting] = useState(false);
 
   const loadReviews = useCallback(async () => {
@@ -50,9 +52,11 @@ export function ReviewsSection({ targetType = 'destination', targetId, targetNam
         rating,
         title: title.trim(),
         comment: comment.trim(),
+        photos,
       });
       setTitle('');
       setComment('');
+      setPhotos([]);
       await loadReviews();
     } catch (err) {
       setError(err.message || 'Could not submit review.');
@@ -141,7 +145,14 @@ export function ReviewsSection({ targetType = 'destination', targetId, targetNam
             />
           </div>
 
-          <div className="mt-3 flex justify-end">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <ImageUploader
+              folder="reviews"
+              label={`Attach Photo (${photos.length})`}
+              onUploaded={({ url, s3Key }) =>
+                setPhotos((prev) => [...prev, { url, s3Key }])
+              }
+            />
             <button
               type="submit"
               disabled={submitting}
@@ -198,6 +209,18 @@ export function ReviewsSection({ targetType = 'destination', targetId, targetNam
                     <p className="mt-1 text-xs leading-relaxed text-ink-700 dark:text-sand-300">
                       {rev.comment}
                     </p>
+                    {rev.photos?.length > 0 ? (
+                      <div className="mt-2.5 flex flex-wrap gap-2">
+                        {rev.photos.map((photo, pIdx) => (
+                          <img
+                            key={pIdx}
+                            src={photo.url}
+                            alt={`Review photo ${pIdx + 1}`}
+                            className="h-16 w-20 rounded-lg border border-sand-200 object-cover dark:border-obsidian-800"
+                          />
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
 
                   {canDelete ? (

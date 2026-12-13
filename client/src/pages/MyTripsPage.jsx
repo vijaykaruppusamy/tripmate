@@ -4,6 +4,7 @@ import { Calendar, Compass, Plus, Trash2, Users } from 'lucide-react';
 import { tripApi } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 import { DestinationSkeletonGrid, EmptyState, ErrorBanner } from '../components/common/StateFeedback';
+import { ImageUploader } from '../components/common/ImageUploader';
 import { SamplePriceBadge } from '../components/common/SamplePriceBadge';
 import { ItineraryMap } from '../components/itinerary/ItineraryMap';
 import { ExpenseSplitter } from '../components/trips/ExpenseSplitter';
@@ -250,6 +251,64 @@ export function MyTripsPage() {
                     </div>
                   ))}
                 </div>
+
+                {/* Trip Memories Gallery (AWS S3 Presigned Uploads) */}
+                <section className="rounded-2xl border border-sand-200 bg-white p-5 dark:border-obsidian-800 dark:bg-obsidian-900">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-semibold text-ink-900 dark:text-sand-100">
+                        Trip Photos ({activeTrip.photos?.length || 0})
+                      </h3>
+                      <p className="text-xs text-ink-500 dark:text-sand-300">
+                        Direct browser-to-S3 uploads via presigned URLs.
+                      </p>
+                    </div>
+                    <ImageUploader
+                      folder="trips"
+                      label="Add Trip Photo"
+                      onUploaded={async ({ url, s3Key }) => {
+                        const res = await tripApi.addPhoto(token, activeTrip._id, {
+                          url,
+                          s3Key,
+                          caption: activeTrip.title,
+                        });
+                        handleTripUpdated(res.trip);
+                      }}
+                    />
+                  </div>
+
+                  {activeTrip.photos?.length > 0 ? (
+                    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      {activeTrip.photos.map((photo) => (
+                        <div
+                          key={photo._id}
+                          className="group relative overflow-hidden rounded-xl border border-sand-200 dark:border-obsidian-800"
+                        >
+                          <img
+                            src={photo.url}
+                            alt={photo.caption || activeTrip.title}
+                            className="h-32 w-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const res = await tripApi.deletePhoto(
+                                token,
+                                activeTrip._id,
+                                photo._id
+                              );
+                              handleTripUpdated(res.trip);
+                            }}
+                            aria-label="Delete trip photo"
+                            className="absolute right-2 top-2 rounded-lg bg-obsidian-950/75 p-1 text-white opacity-90 hover:bg-terracotta-600"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </section>
               </div>
             ) : null}
 

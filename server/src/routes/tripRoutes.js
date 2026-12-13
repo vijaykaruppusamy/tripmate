@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import {
   addTripExpense,
+  addTripPhoto,
   createTrip,
   deleteTrip,
   deleteTripExpense,
+  deleteTripPhoto,
   getSharedTrip,
   getTripById,
   listMyTrips,
@@ -18,6 +20,7 @@ import {
   shareTripSchema,
   updateTripSchema,
 } from '../validators/tripValidator.js';
+import { addTripPhotoSchema } from '../validators/uploadValidator.js';
 
 const router = Router();
 
@@ -33,5 +36,7 @@ router.delete('/:id', deleteTrip);
 router.post('/:id/share', validate(shareTripSchema), toggleShareTrip);
 router.post('/:id/expenses', validate(addExpenseSchema), addTripExpense);
 router.delete('/:id/expenses/:expenseId', deleteTripExpense);
+router.post('/:id/photos', validate(addTripPhotoSchema), addTripPhoto);
+router.delete('/:id/photos/:photoId', deleteTripPhoto);
 
 export default router;

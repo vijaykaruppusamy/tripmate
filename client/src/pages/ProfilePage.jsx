@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, CreditCard, Heart, Loader2, Save, Trash2, User } from 'lucide-react';
 import { bookingApi, userApi } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
+import { ImageUploader } from '../components/common/ImageUploader';
 
 export function ProfilePage() {
   const { token, user, updateUser } = useAuth();
@@ -82,16 +83,38 @@ export function ProfilePage() {
         onSubmit={handleSaveProfile}
         className="rounded-2xl border border-sand-200 bg-white p-6 dark:border-obsidian-800 dark:bg-obsidian-900"
       >
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-terracotta-600/10 text-terracotta-600 dark:bg-terracotta-500/15 dark:text-terracotta-500">
-            <User className="h-6 w-6" aria-hidden="true" />
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            {user?.avatarUrl ? (
+              <img
+                src={user.avatarUrl}
+                alt={user.name}
+                className="h-14 w-14 rounded-2xl object-cover"
+              />
+            ) : (
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-terracotta-600/10 text-terracotta-600 dark:bg-terracotta-500/15 dark:text-terracotta-500">
+                <User className="h-6 w-6" aria-hidden="true" />
+              </div>
+            )}
+            <div>
+              <h2 className="font-semibold text-ink-900 dark:text-sand-100">{user?.email}</h2>
+              <span className="rounded-full bg-sand-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-ink-700 dark:bg-obsidian-800 dark:text-sand-200">
+                {user?.role}
+              </span>
+            </div>
           </div>
-          <div>
-            <h2 className="font-semibold text-ink-900 dark:text-sand-100">{user?.email}</h2>
-            <span className="rounded-full bg-sand-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-ink-700 dark:bg-obsidian-800 dark:text-sand-200">
-              {user?.role}
-            </span>
-          </div>
+
+          <ImageUploader
+            folder="avatars"
+            label="Upload Avatar"
+            onUploaded={async ({ url, s3Key }) => {
+              const res = await userApi.updateProfile(token, {
+                avatarUrl: url,
+                avatarKey: s3Key,
+              });
+              updateUser(res.user);
+            }}
+          />
         </div>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">

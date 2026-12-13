@@ -118,6 +118,19 @@ export const tripApi = {
   remove(token, id) {
     return apiRequest(`/trips/${id}`, { method: 'DELETE', token });
   },
+  addPhoto(token, tripId, payload) {
+    return apiRequest(`/trips/${tripId}/photos`, {
+      method: 'POST',
+      token,
+      body: payload,
+    });
+  },
+  deletePhoto(token, tripId, photoId) {
+    return apiRequest(`/trips/${tripId}/photos/${photoId}`, {
+      method: 'DELETE',
+      token,
+    });
+  },
 };
 
 export const reviewApi = {
@@ -197,6 +210,19 @@ export const aiApi = {
       method: 'POST',
       body: payload,
       ...(token ? { token } : {}),
+    });
+  },
+};
+
+export const uploadApi = {
+  status() {
+    return apiRequest('/uploads/status');
+  },
+  presign(token, payload) {
+    return apiRequest('/uploads/presign', {
+      method: 'POST',
+      token,
+      body: payload,
     });
   },
 };
