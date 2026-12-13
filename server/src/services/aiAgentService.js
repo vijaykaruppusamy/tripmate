@@ -341,7 +341,7 @@ export async function runTripMateAgent({ message, language = 'en-IN', history = 
   }
 
   const ai = new GoogleGenAI({ apiKey: env.geminiApiKey });
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
   const contents = [
     ...history.map((turn) => ({
