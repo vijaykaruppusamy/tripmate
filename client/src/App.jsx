@@ -4,6 +4,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/HomePage';
+import { ItineraryPage } from './pages/ItineraryPage';
 import { LoginRegisterPage } from './pages/LoginRegisterPage';
 import { ResultsPage } from './pages/ResultsPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
@@ -19,15 +20,7 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/results" element={<ResultsPage />} />
-                <Route
-                  path="/itinerary"
-                  element={
-                    <ComingSoonPage
-                      title="Itinerary Builder & OpenStreetMap"
-                      phaseHint="Scheduled for Phase 3 after Results & Search."
-                    />
-                  }
-                />
+                <Route path="/itinerary" element={<ItineraryPage />} />
                 <Route
                   path="/my-trips"
                   element={

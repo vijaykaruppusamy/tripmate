@@ -50,3 +50,19 @@ export const weatherApi = {
     return apiRequest(`/weather?${qs.toString()}`, { signal });
   },
 };
+
+export const itineraryApi = {
+  generate(payload, signal) {
+    return apiRequest('/itineraries/generate', {
+      method: 'POST',
+      body: payload,
+      signal,
+    });
+  },
+  recalculate(payload) {
+    return apiRequest('/itineraries/recalculate', {
+      method: 'POST',
+      body: payload,
+    });
+  },
+};
