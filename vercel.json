@@ -3,12 +3,16 @@
   "services": {
     "frontend": {
       "root": "client",
+      "framework": "vite",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
       "rewrites": [
         { "source": "/(.*)", "destination": "/index.html" }
       ]
     },
     "backend": {
       "root": "server",
+      "framework": "express",
       "entrypoint": "api/index.js"
     }
   },
