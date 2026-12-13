@@ -1,44 +1,17 @@
 import { Router } from 'express';
-import mongoose from 'mongoose';
+import {
+  getDestinationDetails,
+  getFeaturedDestinations,
+  listDestinations,
+} from '../controllers/destinationController.js';
 import { requireDb } from '../middleware/auth.js';
-import { asyncHandler } from '../utils/asyncHandler.js';
+import { validate } from '../middleware/validate.js';
+import { listDestinationsSchema } from '../validators/searchValidator.js';
 
 const router = Router();
 
-/**
- * Returns featured destinations from MongoDB once the catalog is seeded.
- * In Phase 1 (before Destination collection is seeded), returns an empty list cleanly.
- */
-router.get(
-  '/featured',
-  requireDb,
-  asyncHandler(async (_req, res) => {
-    const collectionExists = mongoose.connection.db
-      ? (await mongoose.connection.db.listCollections({ name: 'destinations' }).toArray()).length > 0
-      : false;
-
-    if (!collectionExists) {
-      return res.status(200).json({
-        success: true,
-        data: {
-          destinations: [],
-        },
-      });
-    }
-
-    const destinations = await mongoose.connection.db
-      .collection('destinations')
-      .find({ isFeatured: true, isActive: { $ne: false } })
-      .limit(6)
-      .toArray();
-
-    return res.status(200).json({
-      success: true,
-      data: {
-        destinations,
-      },
-    });
-  })
-);
+router.get('/featured', requireDb, getFeaturedDestinations);
+router.get('/', validate(listDestinationsSchema), requireDb, listDestinations);
+router.get('/:slugOrId', requireDb, getDestinationDetails);
 
 export default router;

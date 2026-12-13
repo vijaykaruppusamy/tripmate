@@ -8,8 +8,8 @@ const router = Router();
 
 router.post('/register', validate(registerSchema), requireDb, register);
 router.post('/login', validate(loginSchema), requireDb, login);
-router.get('/me', requireDb, verifyJWT, getMe);
-router.get('/admin-check', requireDb, verifyJWT, requireRole('admin'), (_req, res) => {
+router.get('/me', verifyJWT, getMe);
+router.get('/admin-check', verifyJWT, requireRole('admin'), (_req, res) => {
   res.status(200).json({ success: true, data: { role: 'admin', authorized: true } });
 });
 

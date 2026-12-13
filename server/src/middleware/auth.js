@@ -16,7 +16,15 @@ export const requireDb = asyncHandler(async (_req, _res, next) => {
       'DB_NOT_CONFIGURED'
     );
   }
-  await connectDB();
+  try {
+    await connectDB();
+  } catch (error) {
+    throw new AppError(
+      `Database connection unavailable: ${error.message}`,
+      503,
+      'DB_UNAVAILABLE'
+    );
+  }
   next();
 });
 

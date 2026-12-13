@@ -4,6 +4,8 @@ import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/HomePage';
+import { LoginRegisterPage } from './pages/LoginRegisterPage';
+import { ResultsPage } from './pages/ResultsPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 
 export default function App() {
@@ -16,21 +18,13 @@ export default function App() {
             <main id="main-content" className="flex-1">
               <Routes>
                 <Route path="/" element={<HomePage />} />
-                <Route
-                  path="/results"
-                  element={
-                    <ComingSoonPage
-                      title="Results Page (Bus, Train, Flight & Stays)"
-                      phaseHint="Ready to build in Phase 2 once you approve the Home page layout."
-                    />
-                  }
-                />
+                <Route path="/results" element={<ResultsPage />} />
                 <Route
                   path="/itinerary"
                   element={
                     <ComingSoonPage
                       title="Itinerary Builder & OpenStreetMap"
-                      phaseHint="Scheduled for Phase 3 after Results & Search are wired."
+                      phaseHint="Scheduled for Phase 3 after Results & Search."
                     />
                   }
                 />
@@ -43,15 +37,8 @@ export default function App() {
                     />
                   }
                 />
-                <Route
-                  path="/login"
-                  element={
-                    <ComingSoonPage
-                      title="Login & Registration"
-                      phaseHint="Backend auth API is ready; UI page will be added once Home page is approved."
-                    />
-                  }
-                />
+                <Route path="/login" element={<LoginRegisterPage defaultMode="login" />} />
+                <Route path="/register" element={<LoginRegisterPage defaultMode="register" />} />
                 <Route
                   path="/profile"
                   element={

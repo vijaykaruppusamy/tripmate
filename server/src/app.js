@@ -6,6 +6,8 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
 import destinationRoutes from './routes/destinationRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
+import searchRoutes from './routes/searchRoutes.js';
+import weatherRoutes from './routes/weatherRoutes.js';
 
 const app = express();
 
@@ -37,6 +39,8 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/destinations', destinationRoutes);
+app.use('/api/search', searchRoutes);
+app.use('/api/weather', weatherRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

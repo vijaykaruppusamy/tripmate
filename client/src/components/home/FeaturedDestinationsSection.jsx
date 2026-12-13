@@ -111,11 +111,15 @@ export function FeaturedDestinationsSection() {
               key={dest._id || dest.slug}
               className="group overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-warm dark:border-obsidian-800 dark:bg-obsidian-900"
             >
-              <div className="relative h-48 overflow-hidden bg-sand-100 dark:bg-obsidian-850">
+              <div className="relative h-48 overflow-hidden bg-gradient-to-br from-coastal-600/20 via-sand-100 to-terracotta-600/20 dark:from-coastal-400/20 dark:via-obsidian-850 dark:to-terracotta-500/20">
                 {dest.coverImage?.url ? (
                   <img
                     src={dest.coverImage.url}
                     alt={dest.coverImage.alt || dest.name}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                 ) : null}
