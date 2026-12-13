@@ -187,3 +187,16 @@ export const adminApi = {
     return apiRequest(`/admin/spots/${id}`, { method: 'DELETE', token });
   },
 };
+
+export const aiApi = {
+  status() {
+    return apiRequest('/ai/status');
+  },
+  chat(payload, token) {
+    return apiRequest('/ai/chat', {
+      method: 'POST',
+      body: payload,
+      ...(token ? { token } : {}),
+    });
+  },
+};

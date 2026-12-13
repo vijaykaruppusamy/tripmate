@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AdminRoute, ProtectedRoute } from './components/layout/ProtectedRoute';
+import { FloatingAIAssistant } from './components/ai/FloatingAIAssistant';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { AdminPage } from './pages/AdminPage';
@@ -65,6 +66,7 @@ export default function App() {
               </Routes>
             </main>
             <Footer />
+            <FloatingAIAssistant />
           </div>
         </BrowserRouter>
       </AuthProvider>
